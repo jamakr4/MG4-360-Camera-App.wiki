@@ -66,4 +66,4 @@ goto :goto_0
 | Reverse gear | `true` | → `send_full_screen` → `lockScreen(false)` → **full-screen** (unchanged) |
 | Blinker | `false` | → `goto_0` → `sendScreenEvent` skipped → **launcher bar stays visible** |
 
-> **Note:** The camera window size and style for the blinker case are controlled by `com.saicmotor.360camera` — see [360camera Patch](360camera-Patch) for the floating/tile window changes.
+> **Note:** The camera window size and style for the blinker case are controlled by `com.saicmotor.360camera` — see [360camera Patch](360camera-Patch) for the floating/tile window changes. (Coming soon)
