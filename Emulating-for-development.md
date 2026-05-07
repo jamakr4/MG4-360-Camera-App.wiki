@@ -54,6 +54,7 @@ Always start with `-writable-system` and `-no-snapshot` to avoid stale state:
 ~/Library/Android/sdk/emulator/emulator -avd Automotive_1408p_landscape -writable-system -no-snapshot
 ```
 > Automotive_1408p_landscape.avd is the name of my sim - yours might be different
+> If the CLI command will take you to an infinite loading screen, try starting directly via the GUI directly in the Android Studio device manager
 
 ### 3. Install your APK
 
