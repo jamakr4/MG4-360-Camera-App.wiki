@@ -4,9 +4,15 @@
 
 ---
 
-**How it
+** Development**
+
 - [Introduction to the MG4 infotainment](Introduction-to-the-MG4-infotainment)
 - [Emulating for development](emulating-for-development) 
+- [My Approach](My-Approach)
+
+--
+
+**How it
 - [Gain access to the code](How-to-extract-the-apk-and-gain-access-to-the-code?)
 - [The 360cam apk in detail](The-360camapk-in-detail)
 - [How the 360cam is triggered](How-the-360cam-is-triggered)
