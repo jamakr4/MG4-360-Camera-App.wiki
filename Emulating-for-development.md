@@ -1,5 +1,3 @@
-# MG4 Display — Technical specs
-
 ## Physical display
 - Screen size: 10.25"
 - Resolution: 1920×720px
