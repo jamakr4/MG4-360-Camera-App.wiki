@@ -25,3 +25,38 @@ To match the real MG4 display in Android Studio, create an AVD with:
 - Device type: Automotive
 
 This ensures layouts render at the correct dimensions during development.
+
+## Emulator setup — step by step
+
+Android Studio's Device Manager does not expose a resolution field in the UI. You must edit the AVD config directly.
+
+### 1. Edit the config file
+
+```bash
+nano ~/.android/avd/Automotive_1408p_landscape.avd/config.ini
+```
+> Automotive_1408p_landscape.avd is the name of my sim - yours might be different 
+
+Search for `hw.lcd.width` (Ctrl+W in nano) and set:
+```
+hw.lcd.width=1778
+hw.lcd.height=720
+hw.lcd.density=160
+```
+
+Save this
+
+### 2. Start the emulator
+
+Always start with `-writable-system` and `-no-snapshot` to avoid stale state:
+
+```bash
+~/Library/Android/sdk/emulator/emulator -avd Automotive_1408p_landscape -writable-system -no-snapshot
+```
+> Automotive_1408p_landscape.avd is the name of my sim - yours might be different
+
+### 3. Install your APK
+
+```bash
+adb install path/to/your.apk
+```
