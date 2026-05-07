@@ -7,7 +7,7 @@
 **Development**
 
 - [Introduction to the MG4 infotainment](Introduction-to-the-MG4-infotainment) 
-- [My Approach](My-Approach)
+- [My Approach](My-approach-for-prototyping-the-new-UI)
 - [Emulating for development](emulating-for-development)
 
 --
