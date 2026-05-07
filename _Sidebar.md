@@ -8,8 +8,9 @@
 
 - [Introduction to the MG4 infotainment](Introduction-to-the-MG4-infotainment) 
 - [Gain access to the code](How-to-extract-the-apk-and-gain-access-to-the-code?)
-- [My Approach](My-approach-for-prototyping-the-new-UI)
+- [My approach](My-approach-for-prototyping-the-new-UI)
 - [Emulating for development](emulating-for-development)
+- [Installing modified APKs](Installing-modified-APKs)
 
 --
 
