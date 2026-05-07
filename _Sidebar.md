@@ -4,7 +4,7 @@
 
 ---
 
-** Development**
+**Development**
 
 - [Introduction to the MG4 infotainment](Introduction-to-the-MG4-infotainment)
 - [Emulating for development](emulating-for-development) 
