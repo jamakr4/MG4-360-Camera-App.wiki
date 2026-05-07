@@ -1,5 +1,6 @@
 ## After decompiling the app with apk tool, you will se the following folder structure:
 
+```plaintext
 360Camera_eh32_360camera_eh32_eu_P/
 ├── AndroidManifest.xml
 ├── apktool.yml
@@ -42,3 +43,4 @@
     ├── values-[af|am|ar|...]/  — 70+ locale translations (androidx strings)
     ├── values-[hdpi|large|small|land|port|w*dp|h*dp]/ — screen config overrides
     └── xml/                    — misc XML configs (androidx backup rules etc.)
+```
