@@ -63,7 +63,12 @@ For reinstalling over an existing version:
 adb install -r path/to/your.apk
 ```
 
+
+
 ## Automation for emulator installation
+
+The install_app.sh script automates the build, installation, and launch process.
+
 ```
 #!/usr/bin/env bash
 set -euo pipefail
@@ -142,3 +147,12 @@ fi
 echo "Done."
 
 ```
+
+**Options**
+* --serial <id>: Target device ID (Default: emulator-5554).
+
+* --open-settings: Automatically triggers the settings dialog via UI tap.
+
+* --screenshot <path>: Captures a screenshot after opening settings.
+
+>Note: The UI interaction (input tap) uses fixed coordinates. If using a custom screen resolution, adjust the coordinates in the script.
