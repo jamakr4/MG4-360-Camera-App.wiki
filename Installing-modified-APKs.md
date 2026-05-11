@@ -1,5 +1,3 @@
-# Build & Sign (macOS)
-
 ## Prerequisites
 - Android Studio installed
 - `tools/platform.pk8` and `tools/platform.x509.pem` present
