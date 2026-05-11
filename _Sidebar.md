@@ -14,6 +14,11 @@
 
 --
 
+**Technical Details**
+
+- [How to get access to the camera feed](How-to-get-access-to-the-camera-feed)
+--
+
 **How it
 - [The 360cam apk in detail](The-360camapk-in-detail)
 - [How the 360cam is triggered](How-the-360cam-is-triggered)
