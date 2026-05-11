@@ -6,24 +6,24 @@
 
 ---
 
-### 1. Make Gradle executable
+#### 1. Make Gradle executable
 ```bash
 chmod +x gradlew && ./gradlew assembleDebug
 ```
 
-### 2. Set Android SDK path
+#### 2. Set Android SDK path
 ```bash
 echo "sdk.dir=$HOME/Library/Android/sdk" > local.properties
 ./gradlew assembleDebug
 ```
 > It may display some warnings — not critical.
 
-### 3. Find apksigner
+#### 3. Find apksigner
 ```bash
 APKSIGNER=$(ls ~/Library/Android/sdk/build-tools/*/apksigner | tail -1)
 ```
 
-### 4. Sign the APK
+#### 4. Sign the APK
 ```bash
 $APKSIGNER sign \
     --key tools/platform.pk8 \
@@ -32,7 +32,7 @@ $APKSIGNER sign \
     app/build/outputs/apk/debug/app-debug.apk
 ```
 
-## Output files
+#### Output files
 | File | Description |
 |------|-------------|
 | `app-debug.apk` | Unsigned build output |
