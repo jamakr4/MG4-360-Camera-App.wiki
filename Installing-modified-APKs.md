@@ -39,8 +39,14 @@ $APKSIGNER sign \
 | `app-debug-signed.apk` | Signed APK — install this |
 | `app-debug-signed.apk.idsig` | Signature index — not needed |
 
+>This process worked very unreliable for me often leaving me with a working app but the cameras had no video/the app had no access to the camera feed.
 
+### Single Command
+This command worked always for me
 
 ```
 ./gradlew clean assembleRelease && APKSIGNER=$(ls ~/Library/Android/sdk/build-tools/*/apksigner | tail -1) && $APKSIGNER sign --key tools/platform.pk8 --cert tools/platform.x509.pem --out app/build/outputs/apk/release/app-release-signed.apk app/build/outputs/apk/release/app-release-unsigned.apk
 ```
+
+### Automation scripts
+In the tools folder you can find automation scripts for the building and signing - however they are not written by me and only worked to an extend - so I would stick with the command above. 
