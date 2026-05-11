@@ -19,6 +19,7 @@ The left side of the screen is permanently occupied by the SAIC icon bar (naviga
 >⚠️ All layouts, dimension values, and GLSurfaceView sizes must be designed for **1778×720px**, not the full 1920×720px. Using full width will cause elements to be obscured by the icon bar.
 
 ## Emulator setup — step by step
+>Some of the apps (including the launcher it self) can't be emulated (or at least I wasn't able to get it working). The 360 Cam works to a certain extend (the cam image/video-feed will remain black in the emulator).
 
 Android Studio's Device Manager does not expose a resolution field in the UI. You must edit the AVD config directly.
 
