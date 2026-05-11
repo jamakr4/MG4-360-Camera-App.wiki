@@ -45,6 +45,7 @@ This command worked always for me
 ```
 ./gradlew clean assembleRelease && APKSIGNER=$(ls ~/Library/Android/sdk/build-tools/*/apksigner | tail -1) && $APKSIGNER sign --key tools/platform.pk8 --cert tools/platform.x509.pem --out app/build/outputs/apk/release/app-release-signed.apk app/build/outputs/apk/release/app-release-unsigned.apk
 ```
+>also saved in the `build_sign_release.sh` in the tools folder 
 
 ### Automation scripts
 In the tools folder you can find automation scripts for the building and signing - however they are not written by me and only worked to an extend - so I would stick with the command above. 
