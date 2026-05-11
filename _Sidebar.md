@@ -1,4 +1,4 @@
-## 📖 MG4-Camera-Mod
+## 📖 MG4 360 CameraApp
 
 **[Home](Home)**
 
