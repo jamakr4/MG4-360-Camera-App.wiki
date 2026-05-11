@@ -16,7 +16,7 @@ The left side of the screen is permanently occupied by the SAIC icon bar (naviga
 | Icon bar | 142px | 720px |
 | **App working area** | **1778px** | **720px** |
 
-⚠️ All layouts, dimension values, and GLSurfaceView sizes must be designed for **1778×720px**, not the full 1920×720px. Using full width will cause elements to be obscured by the icon bar.
+>⚠️ All layouts, dimension values, and GLSurfaceView sizes must be designed for **1778×720px**, not the full 1920×720px. Using full width will cause elements to be obscured by the icon bar.
 
 ## Emulator setup — step by step
 
