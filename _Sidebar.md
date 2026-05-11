@@ -2,8 +2,6 @@
 
 **[Home](Home)**
 
----
-
 **Development**
 
 - [Introduction to the MG4 infotainment](Introduction-to-the-MG4-infotainment) 
@@ -12,18 +10,14 @@
 - [Emulating for development](emulating-for-development)
 - [Installing modified APKs](Installing-modified-APKs)
 
---
-
 **Technical Details**
 
 - [How to get access to the camera feed](How-to-get-access-to-the-camera-feed)
---
 
 **How it**
 - [The 360cam apk in detail](The-360camapk-in-detail)
 - [How the 360cam is triggered](How-the-360cam-is-triggered)
 - [What to adjust in the 360cam apk](what-to-adjust-in-the-360camapk)
 
----
-
-[🔧 Project Board](https://github.com/users/jamakr4/projects/4)
+**Other**
+[Project Board](https://github.com/users/jamakr4/projects/4)
