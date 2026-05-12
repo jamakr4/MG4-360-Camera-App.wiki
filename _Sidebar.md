@@ -13,6 +13,7 @@
 **Technical Details**
 
 - [How to get access to the camera feed](How-to-get-access-to-the-camera-feed)
+- [Correcting the fisheye](correcting-the-fisheye)
 - [Additional features](Additional-features)
 
 **How it**
