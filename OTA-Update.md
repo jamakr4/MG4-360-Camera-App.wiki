@@ -66,7 +66,7 @@ If the hash is generated before signing, it will not match the final release fil
 
 The repo includes a helper script:
 
-- [[tools/build_sign_release.sh](https://claude.ai/Users/jan/Projekts/MG4-360-Camera-App/tools/build_sign_release.sh:1)](/Users/jan/Projekts/MG4-360-Camera-App/tools/build_sign_release.sh:1)
+- [[MG4-360-Camera-App/tools/build_sign_release.sh:1)](/Users/jan/Projekts/MG4-360-Camera-App/tools/build_sign_release.sh:1)
 
 It does the following:
 
@@ -150,11 +150,6 @@ If both sources are unreachable, the footer shows `Tap to retry update check`.
 The GitLab mirror is kept in sync via a pipeline that replicates commits and releases as they are pushed. No manual action is required — publishing a release on GitHub is sufficient.
 
 > The release assets on GitLab are identical to those on GitHub. The SHA-256 hash is therefore valid regardless of which source is used for the download.
-
-<img width="196" height="150" alt="ota_github_gitlab_mirror_pipeline" src="https://github.com/user-attachments/assets/6e88741f-c0bc-4f6a-b68e-57a6465b3612" />
-
-> Image is AI generated
-
 
 ## Mobile Data Warning
 
