@@ -152,6 +152,7 @@ The GitLab mirror is kept in sync via a pipeline that replicates commits and rel
 > The release assets on GitLab are identical to those on GitHub. The SHA-256 hash is therefore valid regardless of which source is used for the download.
 
 <img width="196" height="150" alt="ota_github_gitlab_mirror_pipeline" src="https://github.com/user-attachments/assets/6e88741f-c0bc-4f6a-b68e-57a6465b3612" />
+
 > Image is AI generated
 
 
