@@ -14,6 +14,7 @@
 
 - [How to get access to the camera feed](How-to-get-access-to-the-camera-feed)
 - [Correcting the fisheye](Correcting-the-fisheye)
+- [OTA Update](OTA-Update)
 - [Additional features](Additional-features)
 
 **How it**
