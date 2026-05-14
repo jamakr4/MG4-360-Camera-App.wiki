@@ -1,211 +1,161 @@
-## Overview
-
-The app can:
-
-- check GitHub for the latest release
-- compare the installed app version with the latest release version
-- show OTA status in the Settings footer
-- download the release APK into the vehicle's `Downloads` folder
-- verify the downloaded APK via `SHA-256`
-- launch the Android package installer so the user can confirm the update
-
-The OTA flow is intentionally user-confirmed for installation. The app does not perform a silent install.
-
-## User Flow
-
-1. Open Settings.
-2. The app checks GitHub `releases/latest`.
-3. The footer shows one of these states:
-   - `You are up to date`
-   - `Update available: <version>`
-   - `Tap to retry update check`
-4. If an update is available and a valid hash asset exists, tapping the OTA tag starts the download flow.
-5. If the car is currently on mobile data, the app shows a warning before downloading.
-6. After the APK download completes, the app verifies the file hash.
-7. Only after a successful integrity check does the `Install update` button appear.
-8. Tapping `Install update` opens the Android package installer.
-
-## Release Asset Requirements
-
-Each OTA-capable GitHub release **must** publish both of these assets:
-
-- `MG4-360-Camera-App-vX.Y-release.apk`
-- `MG4-360-Camera-App-vX.Y-release.apk.sha256`
-
-The `.sha256` file must belong to the exact signed APK that is uploaded as the release asset.
-> There is an automation script as well that creates the hash (see below)
-
-Example:
-
-```text
-MG4-360-Camera-App-v0.8-release.apk
-MG4-360-Camera-App-v0.8-release.apk.sha256
+# OTA Updates
+ 
+The app includes a built-in over-the-air update system that checks both GitHub and the GitLab mirror for new releases, downloads the signed APK, verifies its integrity, and hands off installation to the Android package installer.
+ 
+> **Installation is always user-confirmed.** The app never performs a silent install.
+ 
+---
+ 
+## How It Works
+ 
+| Step | What happens |
+|------|--------------|
+| 1 | Open **Settings** — the OTA controller starts a release check immediately |
+| 2 | The update badge shows the current state (see below) |
+| 3 | If an update is available, tap the badge to start the download |
+| 4 | A warning is shown if the connection is metered (cellular) |
+| 5 | After download, the APK is verified via SHA-256 |
+| 6 | Only after a successful integrity check does **Install update** appear |
+| 7 | Tapping **Install update** opens the Android package installer |
+ 
+### Badge States
+ 
+| Badge | Meaning |
+|-------|---------|
+| `Checking for updates…` | Check in progress |
+| `You are up to date` | Installed version matches latest release |
+| `Update available: <version>` | A newer release is ready to download |
+| `Tap to retry update check` | Both sources failed; tap to retry |
+ 
+---
+ 
+## Release Source Logic
+ 
+The app queries **both** GitHub and the GitLab mirror on every check so it can show per-source health in the Update section.
+ 
+**Priority:**
+ 
 ```
-
-The `.sha256` file content must be either:
-
+1. GitHub   (primary)
+2. GitLab   (fallback)
+```
+ 
+- GitHub is preferred when it returns a usable release.
+- GitLab is used transparently as a fallback if GitHub is unavailable or returns an error.
+- If both fail, the badge falls back to `Tap to retry update check`.
+The source status rows in the Update section show:
+- ✅ green checkmark — source available
+- ❌ red cross — source unavailable
+---
+ 
+## Release Asset Requirements
+ 
+Every OTA-capable release **must** include both of these assets:
+ 
+```
+MG4-360-Camera-App-vX.Y-release.apk
+MG4-360-Camera-App-vX.Y-release.apk.sha256
+```
+ 
+### `.sha256` File Format
+ 
+Either of the following formats is accepted:
+ 
 ```text
 <sha256>
 ```
-
-or:
-
+ 
 ```text
-<sha256>  MG4-360-Camera-App-v0.8-release.apk
+<sha256>  MG4-360-Camera-App-vX.Y-release.apk
 ```
-
-The second form is preferred.
-
-## Important Rule
-
-The SHA-256 hash must be generated **after signing** the APK.
-
-If the hash is generated before signing, it will not match the final release file and OTA installation will be blocked.
-
+ 
+The second form (with filename) is preferred.
+ 
+The app also accepts a `SHA256SUMS` file as a fallback if it contains a matching entry for the APK filename.
+ 
+> ⚠️ **Critical:** The SHA-256 hash must be generated **after** signing the APK. A hash generated before signing will not match the uploaded file and OTA installation will be blocked.
+ 
+---
+ 
 ## Release Build Automation
-
-The repo includes a helper script:
-
-- [[MG4-360-Camera-App/tools/build_sign_release.sh:1)](/Users/jan/Projekts/MG4-360-Camera-App/tools/build_sign_release.sh:1)
-
-It does the following:
-
-1. builds the release APK
-2. signs it with the configured platform key
-3. renames the output to a versioned release filename
-4. generates the matching `.sha256` file
-
-Run it from the project root:
-
+ 
+Use the helper script to build, sign, and hash the release in one step:
+ 
 ```bash
 ./tools/build_sign_release.sh
 ```
-
+ 
+The script:
+1. Builds the release APK
+2. Signs it with the configured platform key
+3. Renames the output to the versioned release filename
+4. Generates the matching `.sha256` file from the **signed** APK
 Output files are written to:
-
-```text
+ 
+```
 app/build/outputs/apk/release/
 ```
-
-Example output:
-
-```text
-MG4-360-Camera-App-v0.8-release.apk
-MG4-360-Camera-App-v0.8-release.apk.sha256
-```
-> These are the files that should be uploaded as GitHub release assets.
-
+ 
+Upload **both** files as GitHub release assets. The GitLab mirror pipeline copies all release assets from GitHub automatically — no manual GitLab step is required.
+ 
+---
+ 
+## GitLab Mirror Pipeline
+ 
+The mirror workflow (`.github/workflows/mirror-to-gitlab.yml`) runs two jobs:
+ 
+| Job | What it does |
+|-----|-------------|
+| `mirror` | Mirrors branches and tags to GitLab |
+| `mirror-release` | Recreates the GitHub release on GitLab and uploads all release assets |
+ 
+This means publishing a release on GitHub is sufficient — commits, tags, the APK, and the `.sha256` sidecar are all mirrored automatically.
+ 
+---
+ 
+## Download & Storage
+ 
+OTA APKs are staged in the app's own external storage directory (`ota_updates/`), **not** in the public Downloads folder. This means:
+ 
+- Users cannot accidentally install an unverified APK from public storage.
+- The app cleans up old staged files before starting a new download.
+- Public files outside the staging directory are never touched by OTA cleanup.
+---
+ 
 ## Integrity Verification
-
-The OTA flow uses `SHA-256` to validate the downloaded APK before offering installation.
-
-### Check logic
-
-- the app fetches the latest GitHub release metadata
-- it finds the best matching `.apk` asset
-- it looks for the matching hash asset
-- after download, the app computes the local SHA-256 of the APK
-- the local hash must exactly match the expected hash from the release asset
-
-If the integrity check fails:
-
-- installation is blocked
-- the app shows an integrity failure message
-
-## Behavior When Hash Asset Is Missing
-
-If a release has a newer APK but no matching `.sha256` asset:
-
-- the app still shows `Update available`
-- tapping the OTA entry will not start the download
-- the app instead explains that the hash asset is missing
-
-This is intentional, so broken or incomplete releases are visible but cannot be installed through OTA.
-
-## GitHub API Fallback — GitLab Mirror
-
-The GitHub repository is mirrored to GitLab in near real-time. All commits and releases — including the `.apk` and `.apk.sha256` assets — are replicated automatically.
-
-If the app cannot reach the GitHub API, it retries against the GitLab mirror before giving up. The fallback is transparent: the integrity check and install flow behave identically regardless of which source served the release.
-
-### Fallback trigger conditions
-
-The app falls back to GitLab if the GitHub request results in any of the following:
-
-- non-2xx HTTP response (e.g. rate limit, server error)
-- connection timeout
-- network error or no connectivity to GitHub
-
-### Source priority
-
-```
-1. GitHub  →  releases/latest  (primary)
-2. GitLab  →  mirrored release  (fallback)
-```
-
-If both sources are unreachable, the footer shows `Tap to retry update check`.
-
-### Mirror pipeline
-
-The GitLab mirror is kept in sync via a pipeline that replicates commits and releases as they are pushed. No manual action is required — publishing a release on GitHub is sufficient.
-
-> The release assets on GitLab are identical to those on GitHub. The SHA-256 hash is therefore valid regardless of which source is used for the download.
-
+ 
+After download, the app computes the local SHA-256 of the staged APK and compares it against the expected hash from the release asset.
+ 
+- The app prefers `DownloadManager.openDownloadedFile()` for file access and retries a few times before failing.
+- Installation is only enabled when the computed hash **exactly** matches the expected hash.
+**If verification fails:**
+- The **Install update** button stays hidden.
+- The dialog shows an integrity failure message.
+- The failed staged file is replaced or cleaned on the next OTA download.
+### Missing Hash Asset
+ 
+If a release contains a newer APK but no valid `.sha256` asset:
+- The app still shows `Update available`.
+- Tapping the OTA entry will **not** start the download.
+- The app explains that the SHA-256 asset is missing.
+This is intentional — incomplete releases stay visible but cannot be installed through OTA.
+ 
+---
+ 
 ## Mobile Data Warning
-
-Before starting an OTA download, the app checks the current network transport:
-
-- Wi-Fi
-- cellular
-- ethernet
-- offline/unknown
-
-If the car is connected via cellular, the app shows a warning dialog before downloading, because the MG4 usually has a very limited included data plan of only 1gb per month.
-
-## Installer Flow
-
-After a verified download, the app uses:
-
-- `FileProvider`
-- `Intent.ACTION_INSTALL_PACKAGE`
-
-to open the Android installer UI.
-
-This means:
-
-- the user still confirms installation manually
-- the update stays compatible with normal Android package install behavior
-- the app does not require silent-install behavior
-
+ 
+Before downloading, the app checks the active network transport. A warning is shown when:
+- The active transport is **cellular**, or
+- The network is **metered** and not recognized as Wi-Fi or ethernet.
+This protects the limited data plan included with the MG4 SIM.
+ 
+---
+ 
 ## Troubleshooting
-
-### OTA footer stays neutral
-
-Possible causes:
-
-- no internet connection
-- GitHub API request failed and GitLab mirror also unreachable
-- release has no APK asset
-- release metadata is malformed
-
-### OTA says update is available but does not start download
-
-Possible cause:
-
-- missing or invalid `.sha256` asset in the release
-
-### Download finishes but `Install update` never appears
-
-Possible causes:
-
-- SHA-256 verification failed
-- downloaded file path could not be resolved
-- release hash does not match the final signed APK
-
-### Installer does not open
-
-Possible causes:
-
-- head unit package installer restrictions
-- invalid file provider URI
-- downloaded APK no longer exists in `Downloads`
+ 
+| Symptom | Likely cause |
+|---------|-------------|
+| Badge stays at `Tap to retry` | No internet, both sources unreachable, or malformed release metadata |
+| Update shown but download never starts | Missing or invalid `.sha256` asset |
+| Download finishes but **Install update** never appears | SHA-256 mismatch — hash may have been generated before signing |
+| Installer does not open | Head unit package installer restriction, invalid FileProvider URI, or staged APK no longer exists |
