@@ -1,7 +1,23 @@
 ### The issue
-
+The native camera output has a distortion in the image because it uses a so called "fisheye" lens.
 The original OEM app contains a file called `camera_calibdata.bin`, which appears to hold the vehicle camera calibration data.
-* Path in extracted app: `360Camera_eh32_com.saicmotor.hmi.aroundview/360Camera_eh32_360camera_eh32_eu_P/assets/camera_calibdata.bin` 
+* Path in extracted app: `assets/camera_calibdata.bin` 
+
+So the idea was to reverse engineer this file in order to get a distortion free image.
+
+### Universal File
+MG **does not** seem to perform an individual calibration at the factory. In order to verify that, I compared different `camera_calibdata.bin` files from different vehicles.
+
+The result: They all were exactly the same and also had the same SHA-256 hash.
+
+| | #1 | #2 | #3 | #4 |
+|---|---|---|---|---|
+| **Model** | MG4 | MG4 | MG4 | MG4 |
+| **Year** | 2023 | 2023 | 2024 | 2024 |
+| **Trim** | Luxury v2 | Luxury v2 | XPower | Luxury |
+| **Market** | Germany | Turkey | Unknown | Germany |
+
+> **v2** refers to the "mini facelift" — vehicles from mid-2023 onwards featuring the rear wiper, OPD, and 3rd headrest in the rear passenger space. 2024 and later models should usually be v2.
 
 What we know so far:
 - The file is bundled inside the original app under `assets/camera_calibdata.bin`
