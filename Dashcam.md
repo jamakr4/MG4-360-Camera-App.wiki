@@ -1,5 +1,3 @@
-# Dashcam Feature
-
 End-to-end reference for the dashcam subsystem inside `app/src/main/java/com/drivehub/kamera/dashcam/`.
 Covers the recording loop, on-disk layout, event capture, OEM 360° AVM coexistence,
 external trigger receiver, banner UI, and settings.
