@@ -5,6 +5,7 @@
 **Development**
 
 - [Introduction to the MG4 infotainment](Introduction-to-the-MG4-infotainment) 
+- [Introduction to the MG4 IPK Interaction](Introduction-to-the-MG4-ipk-interaction) 
 - [Gain access to the code](How-to-extract-the-apk-and-gain-access-to-the-code?)
 - [My approach](My-approach-for-prototyping-the-new-UI)
 - [Emulating for development](emulating-for-development)
