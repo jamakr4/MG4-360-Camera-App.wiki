@@ -1,3 +1,18 @@
+# Signal Cam preview quality
+
+In **Settings → Signal Cam**, choose between **Fast** and **Enhanced** preview quality. Fast uses one camera field for a lower processing cost. Enhanced combines both fields and uses motion-aware interpolation to reduce combing, giving a more detailed preview at the cost of additional processing. The choice is saved and applies to Signal Cam; compare both modes on the vehicle to see which works best.
+
+# Dev Mode
+
+Open Settings and tap the version label five times to reveal the Dev tab. It includes:
+
+- **Performance display:** shows system and app CPU/RAM usage, load and temperature in the top-left corner until disabled.
+- **Factory camera recordings:** lists existing captures from the SAIC 360 camera app and exports them to the `avm/` directory under the selected dashcam storage location. The factory app's hidden recorder can produce raw camera images and H.264 video; this tool does not start that recorder.
+- **Polling rates and OEM 360 speed limit:** tune signal and foreground polling and the speed above which OEM camera launch requests are ignored. A limit of `0` means standstill only.
+- **Overlay safe area, dashcam retention, storage override and reset defaults:** adjust advanced layout and recording behavior or restore the defaults.
+
+Aggressive settings can increase system load or storage use. If behavior becomes unstable, restore the defaults and test again.
+
 # How does the multi language support work
 
 The app uses Android's built-in resource localization system. There is no custom locale detection code in the app.

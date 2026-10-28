@@ -5,7 +5,7 @@ external trigger receiver, banner UI, and settings.
 ## TL;DR
 
 The dashcam continuously records short MP4 segments from the four surround-view cameras (merged
-into a single 720×240 grid clip), keeps a sliding ring buffer on disk, and copies a window of
+into a single 1440×1040 grid clip, including an 80-pixel footer), keeps a sliding ring buffer on disk, and copies a window of
 segments into a separate `events/` folder when an event is triggered. While recording it has to
 share four V4L2 camera devices with the OEM AVM (360° around-view) app — that coexistence is the
 trickiest part and is described in detail below.
@@ -30,8 +30,8 @@ trickiest part and is described in detail below.
 
 1. Wait until any OEM pause clears (`waitForOemPauseToClear`).
 2. Generate a base name `yyMMddHHmmss`.
-3. Call native `CameraProbe.startCombinedMp4Record(path, 720, 240, fps, 9 Mbps, signature, showSpeed)`
-   — this opens the four V4L2 devices and writes a single combined grid clip.
+3. Call native `CameraProbe.startCombinedMp4Record(path, 720, 480, fps, 9 Mbps, signature, showSpeed, cameraMask)`
+   — this opens the selected V4L2 devices and writes a single combined grid clip.
 4. Sleep in 200 ms ticks until either the segment duration is reached (default 30 s) or one of the
    stop flags flips (`stopRequested`, `segmentStopRequested`).
 5. Native `stopCombinedMp4Record()` flushes and closes the clip.
@@ -45,12 +45,11 @@ small slack of 6 segments tracked in memory to satisfy in-flight event copy jobs
 
 ### Storage layout
 
-Base directory: configurable via `DashcamSettingsController.setConfiguredRecordsPath(...)`. Default
-is `Environment.DIRECTORY_DOWNLOADS/dashcam/`.
+The Dashcam settings offer **Auto**, **USB**, and **Internal** storage. Auto prefers a usable USB drive and falls back to internal storage; USB requires a usable USB drive, while Internal uses the internal location. USB selection and safe removal are available in the settings. The internal path defaults to `Downloads/dashcam/` and can be overridden in Dev Mode.
 
 ```
 <base>/
-  ├── 260610142530.mp4         ← rolling segment (combined 720×240 grid)
+  ├── 260610142530.mp4         ← rolling segment (combined 1440×1040 grid)
   ├── 260610142600.mp4
   ├── …                        ← keeps DEFAULT_RETENTION_CLIP_COUNT (+slack)
   └── events/
@@ -60,7 +59,7 @@ is `Environment.DIRECTORY_DOWNLOADS/dashcam/`.
             └── 260610143030.mp4   ← post segment(s)
 ```
 
-Each segment is a single combined MP4 (the native side composes the 4 cameras into a 2×2 grid).
+Each segment is a single combined MP4. The native side composes selected cameras into a 2×2 grid, with a 720×480 cell per camera and an 80-pixel footer. Unselected camera cells remain black. Both camera fields are combined, with interpolation where needed to reduce combing. Output size and the fixed 9 Mbit/s bitrate do not change when fewer cameras are selected. At 25 FPS the recording uses about 67 MB per minute. Continuous internal recording causes flash wear; USB storage is recommended for continuous use.
 Legacy per-camera files use the `_F` / `_R` / `_X` / `_Y` suffix and are cleaned up by
 `cleanupOldSegments`.
 
@@ -78,10 +77,20 @@ The service publishes status into `SharedPreferences` and broadcasts
 | `partial` | Reserved for partial-camera-loss state |
 | `error` | Fatal: e.g. storage not writable, grid start failed, stop timeout |
 
+### Status bar indicator
+
+Enable **Recording status in the status bar** in Dashcam settings to show a persistent status dot. It reflects this app's dashcam, independently of factory recordings.
+
+| Color | Meaning |
+|---|---|
+| 🟢 Green | Recording |
+| 🔵 Blue | Starting or paused while the OEM 360 camera is active |
+| 🟠 Orange | Error or partial recording |
+| ⚪ Gray | Dashcam inactive |
+
 ## Event capture (ring-buffer trigger)
 
-When a trigger fires (`ACTION_TRIGGER_EVENT_SAVE`), `armEventCapture()` does **not** start a new
-recording. Instead it bookmarks a window of segment ordinals: `EVENT_SEGMENTS_BEFORE_CURRENT = 2`
+During rolling recording, a trigger (`ACTION_TRIGGER_EVENT_SAVE`) bookmarks a window of segment ordinals: `EVENT_SEGMENTS_BEFORE_CURRENT = 2`
 segments before plus `EVENT_SEGMENTS_AFTER_CURRENT = 2` segments after the currently-recording one.
 
 The event capture request is persisted under `eventPendingRequests` so it survives a service
@@ -89,6 +98,8 @@ restart. As each pre/post segment closes, the worker enqueues an async copy job
 (`eventCopyExecutor`, single-threaded). The original segments stay in the ring buffer (and are
 protected from cleanup) until all copies finish. Once the last copy lands the request is removed
 and the event folder is sealed.
+
+If continuous recording is off, an event trigger can start a future-only recording: it saves footage after the trigger, but there is no pre-trigger footage. A separate test-clip button also supports on-demand recording without loop mode.
 
 Storage failures during arm/copy trigger a `RECORDING_ERROR` banner.
 
@@ -138,10 +149,7 @@ if (worker != null) { worker.interrupt(); }
 ```
 
 The worker's `Thread.sleep(200)` inside `recordClip` throws `InterruptedException`, the loop's stop
-check fires, and `stopCombinedMp4Record()` releases the V4L2 devices. End-to-end budget for
-sysprop-detect → cameras free is ≤ ~75 ms detect + ≤ ~10 ms interrupt wakeup + native stop. AVM's
-`V4l2_Init` happens further into `onCreate` (after file reads, permission checks, GL setup), so we
-beat it comfortably.
+check fires, and the native stop path releases the V4L2 devices. Timing depends on the vehicle and current recording state; handoff and recovery should be verified on the target head unit.
 
 `ACTION_RESUME_AFTER_OEM_REQUEST` clears the flags, notifies the lock, and the worker exits
 `waitForOemPauseToClear`, restarting at the next segment.
@@ -162,13 +170,7 @@ beat it comfortably.
 can fire `com.drivehub.kamera.action.TRIGGER_DASHCAM_EVENT` to save an event clip. The companion
 Android app is at <https://github.com/jamakr4/MG4-Dashcam-Trigger>.
 
-Acceptance rules:
-- The dashcam toggle must be enabled (`KEY_ENABLED`).
-- `RecordingService.isRunning()` must be true.
-- Otherwise the request is dropped with a Toast and a `DevRuntimeLog` entry — no silent failure.
-
-Accepted triggers call `RecordingService.triggerEventSave(context)`, which delegates to
-`armEventCapture()` and shows the `EVENT` banner if its group is enabled.
+The receiver calls `RecordingService.triggerEventSaveOrFutureOnly(context)`: with the dashcam running it saves a rolling event window; otherwise it starts a future-only event recording.
 
 Manual test from a shell:
 ```
