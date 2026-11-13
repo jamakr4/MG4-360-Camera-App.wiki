@@ -1,7 +1,5 @@
 # OEM coexistence, exclusive ownership and recovery
 
-Camera ownership and OEM autostart recovery are separate from the [closed gear-selection report](Critical-bugs#reported-gear-selectiondirection-mismatch). The owner clarified that event as rolling on an incline involving Auto Hold/Hill Hold.
-
 The standalone package remains `com.drivehub.kamera`. The stock package remains `com.saicmotor.hmi.aroundview`. We do not replace the OEM APK/package or patch native fast RVC. Firmware-specific behavior still requires independent validation.
 
 These OEM package/service/component contracts refer to the inspected platform. They are unverified for the [reported Asian-market 12.3-inch configuration](Introduction-to-the-MG4-infotainment#reported-asian-market-123-inch-configuration), whose software stack is unknown. Display size alone is not evidence that it uses the same OEM coordination or recovery interfaces.
