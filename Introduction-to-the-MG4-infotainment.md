@@ -46,6 +46,7 @@ The direct setters absent from the reviewed app code do not rule out vendor-serv
 ## Historical illustration
 
 <img width="680" height="582" alt="Historical conceptual infotainment architecture illustration" src="https://github.com/user-attachments/assets/7d00959c-9316-444c-bd1a-3ce43db63e8e" />
+
 > Diagram is AI generated
 
 The retained image is **AI-generated** and conceptual. It is not verified vehicle wiring or a reference for ECU safety analysis. The current software data/ownership flow is described on [Home](Home#architecture-at-a-glance) and the [native pipeline page](How-to-get-access-to-the-camera-feed).
