@@ -39,6 +39,7 @@ stateDiagram-v2
     FALLBACK --> PREPARING: confirmed exit from R
     ERROR --> OEM: explicit recovery
 ```
+> Diagram is AI generated
 
 This is a conceptual state diagram; the retained preference and journal determine whether a new attempt is permitted. Unknown gear readings do not count as a confirmed exit from R.
 
