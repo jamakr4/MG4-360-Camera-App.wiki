@@ -1,7 +1,5 @@
 # Diagnostics, evidence and validation limits
 
-> ⚠️ The [reported gear-selection/direction mismatch](Critical-bugs#reported-gear-selectiondirection-mismatch) remains unresolved. This page is not a procedure for reproducing it by driving. Historical moving-vehicle checklists remain suspended.
-
 ## Start with the observed layer
 
 A camera label, a black panel, a lifecycle property and a device descriptor report different things. “Paused for OEM” or “no image” alone does not prove that our app closed a camera device.
