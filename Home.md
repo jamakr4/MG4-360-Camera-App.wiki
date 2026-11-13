@@ -29,19 +29,6 @@ flowchart LR
 - **OEM coordination:** verified receiver changes, persistent recovery state and camera handback. [OEM coexistence](OEM-coexistence-and-recovery)
 - **Outputs:** [Digital Rearview / IPK](Digital-Rearview-and-IPK), [native dashcam](Dashcam), [OTA](OTA-Update) and [UI / external integrations](Additional-features).
 
-## How to read the evidence
-
-| Label | What it means |
-|---|---|
-| Source-backed implementation | The behavior follows the reviewed app code; it is not automatically validated on every firmware. |
-| Owner-reported observation | A vehicle result was reported; details and missing evidence are stated with the report. |
-| OEM research | An inspected APK/framework or a historical experiment; applicability depends on its version and vehicle. |
-| Hypothesis / unknown | A possible explanation or missing validation, not a confirmed behavior or fix. |
-
-The main research target is the pre-facelift AAOS 9 MG4 stack. The critical report's vehicle is **2023 MG4 Luxury, SWI68, R67**. This is a recorded configuration, not a claim that all other MG4s are affected or unaffected. See [platform context](Introduction-to-the-MG4-infotainment).
-
-A different **12.3-inch infotainment configuration for the Asian market** has been reported by the maintainer. Its resolution and software stack are unknown, and app compatibility is unverified. It must not be treated as the same AAOS 9 platform with a larger screen. [Reported variant and unknowns](Introduction-to-the-MG4-infotainment#reported-asian-market-123-inch-configuration)
-
 ## Development and investigation
 
 - [Build, signing and local assets](Installing-modified-APKs)
