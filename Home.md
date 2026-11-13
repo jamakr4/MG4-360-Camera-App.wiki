@@ -22,6 +22,7 @@ flowchart LR
     O["OEM takeover controller"] --> C
     O --> E["OEM receiver and data-service coordination"]
 ```
+> Diagram is AI generated
 
 - **Capture and ownership:** one native session per camera node, shared by previews, recording, raw taps and ownership-only leases. [Camera pipeline](How-to-get-access-to-the-camera-feed)
 - **Projection:** a bounded calibration parser, shared vehicle coordinates, 2D ground mapping, the Rivela bowl, and separate wheel/side correction maps. [Calibration and projection](Correcting-the-fisheye)
