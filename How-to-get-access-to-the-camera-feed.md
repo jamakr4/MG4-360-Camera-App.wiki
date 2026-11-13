@@ -31,6 +31,7 @@ flowchart TD
     T --> R["Packed-frame recorder consumers"]
     L["Ownership-only lease"] -.-> D
 ```
+> Diagram is AI generated
 
 A camera lease is an ordinary owner with no image copy, conversion, GL or encoder work. Exclusive OEM policy can therefore retain devices while MainActivity is hidden and recording is off. It does not depend on a visible `Surface`. Detachment stops a particular consumer; session teardown depends on remaining consumers and any bounded keep-warm hold.
 
