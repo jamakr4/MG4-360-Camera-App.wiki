@@ -80,4 +80,4 @@ With `enabled`, the request is explicit; without the extra, it toggles. Compatib
 
 Dev status/events expose selected page, output/display state and frame statistics. Distinguish a missing cluster API, stale page observation, absent display, native attach failure and missing frames before attributing a blank panel to a rendering bug.
 
-These display tests do not confirm an actual engaged gear or resolve the [critical motion report](Critical-bugs). [Diagnostics and validation](Diagnostics-and-validation) lists the evidence boundaries.
+These display tests do not confirm an actual engaged gear. The [earlier motion report](Critical-bugs#reported-gear-selectiondirection-mismatch) was closed after the owner clarified incline-related rolling involving Auto Hold/Hill Hold. [Diagnostics and validation](Diagnostics-and-validation) lists the evidence boundaries.

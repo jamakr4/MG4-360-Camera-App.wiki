@@ -1,6 +1,6 @@
 # Infotainment platform and OEM research context
 
-This is platform research for the pre-2026 MG4 stack, not a statement that every trim, region or R-version exposes identical services. The reported critical configuration is **2023 MG4 Luxury, SWI68, R67**. [Critical bugs](Critical-bugs)
+This is platform research for the pre-2026 MG4 stack, not a statement that every trim, region or R-version exposes identical services. The documented incident vehicle is **2023 MG4 Luxury, SWI68, R67**; its earlier gear-selection concern was closed after the owner clarified rolling on an incline involving Auto Hold/Hill Hold. [Issue and report history](Critical-bugs)
 
 ## Layers and package boundaries
 
@@ -41,7 +41,7 @@ Current exclusive operation changes only the exact OEM launch receiver's enabled
 
 Camera-stack gear properties, the selected camera, PDC beeps and a selector LED are observations from different parts of the system. They do not by themselves establish the transmission's actual direction. A software-layer diagram is not a physical wiring diagram or proof that the infotainment cannot affect another subsystem indirectly.
 
-The direct setters absent from the reviewed app code do not rule out vendor-service/HAL, shared-UID, driver or load-related interactions. Record unknowns rather than declaring a vehicle-motion issue impossible. [Vehicle data paths](Vehicle-signals-PDC-and-steering) · [Investigation evidence](Diagnostics-and-validation)
+The direct setters absent from the reviewed app code do not rule out vendor-service/HAL, shared-UID, driver or load-related interactions. These are general evidence limits; the earlier gear-selection report itself is closed following the owner's incline-rolling clarification. [Vehicle data paths](Vehicle-signals-PDC-and-steering) · [Investigation evidence](Diagnostics-and-validation)
 
 ## Historical illustration
 

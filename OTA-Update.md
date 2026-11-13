@@ -166,4 +166,4 @@ This protects the limited data plan included with the MG4 SIM.
 
 A SHA-256 comparison establishes that the downloaded bytes match the expected metadata; it does not independently authenticate a compromised release source. Android's installer applies its own package/signature/shared-UID rules. The project's public platform test keys are not secret publisher credentials or a universal firmware-access guarantee. [Build/signing boundary](Installing-modified-APKs)
 
-OTA UI, storage and hash tests cannot establish that an experimental vehicle build is safe. Keep the [critical gear-selection report](Critical-bugs) and the actual uploaded release state separate from a successful local build.
+OTA UI, storage and hash tests cannot establish that an experimental vehicle build is safe. Keep [issue and report history](Critical-bugs), including resolved reports, and the actual uploaded release state separate from a successful local build.

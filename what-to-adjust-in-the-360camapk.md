@@ -75,4 +75,4 @@ Note: the speed threshold is **not** in SharedPreferences — it is hardcoded at
 
 `CarBroadcastReceiver` also participates in boot/launch behavior. Current exclusive mode disables only that receiver and explicitly starts/verifies `.car.CarManagerServer`, rather than stopping the OEM package or treating all camera classes as one process-lifecycle contract. Its enabled state survives uninstalling our app. [Recovery and limitation](OEM-coexistence-and-recovery#restoration-and-uninstall-limitation)
 
-A shared system UID or an observed getter is not proof that all indirect vehicle effects are impossible. The [reported gear-selection fault](Critical-bugs) remains unresolved.
+A shared system UID or an observed getter is not proof that all indirect vehicle effects are impossible. The [earlier gear-selection report](Critical-bugs#reported-gear-selectiondirection-mismatch) is closed following the owner's incline-rolling clarification; it does not establish a fault in this interface.

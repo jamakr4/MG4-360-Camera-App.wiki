@@ -2,7 +2,7 @@
 
 **Scope: inspected OEM/SystemUI code and earlier research.** Raw/logical IDs below describe those observations; stability across other firmware has not been established. This page does not prescribe injecting hard-key or vehicle-control broadcasts. The current rear-camera IPK renderer reads the selected page and attaches an independent output; see [Digital Rearview and IPK](Digital-Rearview-and-IPK).
 
-The reported R/motion discrepancy cannot be resolved from a cluster-page or hard-key observation. See [Critical bugs](Critical-bugs).
+The earlier R/motion report was closed after the owner clarified incline-related rolling involving Auto Hold/Hill Hold. Cluster-page or hard-key observations were not the basis for that resolution. See [issue and report history](Critical-bugs).
 
 ![mg4_hardkey_and_ipk_display_v3](https://github.com/user-attachments/assets/9e91c1b9-0c35-4131-b9e6-5bf3c4d2565b)
 

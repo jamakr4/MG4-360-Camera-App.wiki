@@ -1,6 +1,6 @@
 # MG4 Camera Mod — technical wiki
 
-> ⚠️ **Open critical safety report:** a 2023 MG4 Luxury with SWI68 / R67 reportedly moved forwards with R indicated. The cause and a verified remedy remain unresolved. Read [Critical bugs](Critical-bugs) before evaluating experimental vehicle builds.
+> **Update — 13 November 2026:** the earlier gear-selection report is **closed**. The owner identified rolling on an incline involving Auto Hold/Hill Hold, rather than an app-related wrong-gear fault. [Clarification and report history](Critical-bugs#reported-gear-selectiondirection-mismatch)
 
 This wiki records how the standalone camera mod, `com.drivehub.kamera`, interfaces with the pre-2026 MG4 camera and infotainment stack. It covers native capture, projection, vehicle-data access, recording, OEM coordination and the evidence behind our conclusions. It is a technical reference, rather than an installation or settings walkthrough; start with the [project README](https://github.com/jamakr4/MG4-360-Camera-App) for those.
 
@@ -36,7 +36,6 @@ flowchart LR
 - [Emulator and debug fixtures](Emulating-for-development)
 - [Diagnostics, evidence and validation limits](Diagnostics-and-validation)
 - [OEM APK / launcher research](How-the-360cam-is-triggered)
-- [Early prototype history](My-approach-for-prototyping-the-new-UI)
 - [Project board](https://github.com/users/jamakr4/projects/4) and [issues](https://github.com/jamakr4/MG4-360-Camera-App/issues)
 
 Older OEM-patching pages remain reachable to preserve research and existing links. They are marked as historical and must not be read as the build process for the standalone app. Source paths in code formatting refer to the app repository; they are intentionally not links to unpublished commits or ignored local documents.

@@ -1,6 +1,6 @@
 # OEM coexistence, exclusive ownership and recovery
 
-> ⚠️ Camera ownership and OEM autostart recovery are separate from the [unresolved gear-selection report](Critical-bugs). A camera handoff test is not a drivetrain-safety test.
+Camera ownership and OEM autostart recovery are separate from the [closed gear-selection report](Critical-bugs#reported-gear-selectiondirection-mismatch). The owner clarified that event as rolling on an incline involving Auto Hold/Hill Hold.
 
 The standalone package remains `com.drivehub.kamera`. The stock package remains `com.saicmotor.hmi.aroundview`. We do not replace the OEM APK/package or patch native fast RVC. Firmware-specific behavior still requires independent validation.
 
@@ -12,7 +12,7 @@ The OEM launch receiver can request its Activity before camera initialization su
 
 The former **reactive suppressor** watched OEM broadcasts/lifecycle state, sent `com.android.systemui.ACTION_HARD_KEY_APP_CLOSE` to the OEM package with a `PACKAGE_NAME` extra, waited for teardown and brought our UI back. Its retries were bounded, but the OEM launch receiver was still enabled. Repeated vehicle-triggered launches could race the two windows. Later camera leases made ownership independent of recording/MainActivity, but did not by themselves remove that launch source.
 
-Current code retains the hard-key close contract only for a bounded pre-existing/manual OEM window during takeover. It does not reinstate the old repeating UI-reclaim loop or force-stop the OEM package. The OEM Activity's own lifecycle effects are not a verified explanation of the gear report.
+Current code retains the hard-key close contract only for a bounded pre-existing/manual OEM window during takeover. It does not reinstate the old repeating UI-reclaim loop or force-stop the OEM package. The earlier gear-selection concern was subsequently closed following the owner's incline-rolling explanation; it does not establish an OEM lifecycle defect.
 
 ## Controller and persisted state
 
@@ -91,6 +91,6 @@ The command restores camera autostart, not transmission behavior. No vehicle mov
 
 Parking exposes actual takeover state and copy/save diagnostics. The manager records bounded monotonic-time samples of preference/state, observed gear/speed, lifecycle, main visibility, lease mask and native health/events. It does not record camera images. Saving uses `<selected dashcam folder>/oem-diagnostics/` and may therefore target USB; internal rolling logs remain app-private.
 
-Automated tests cover component fixtures, null binding, permissions/missing components, settings races, journal loss, process restart and persisted fallback. They do not validate the real firmware's receiver permissions, fast-RVC interaction, moving-vehicle behavior or the reported drivetrain fault. See [Diagnostics and validation](Diagnostics-and-validation).
+Automated tests cover component fixtures, null binding, permissions/missing components, settings races, journal loss, process restart and persisted fallback. They do not validate the real firmware's receiver permissions, fast-RVC interaction or moving-vehicle launch behavior. See [Diagnostics and validation](Diagnostics-and-validation).
 
 The receiver-based design is informed by [Rivela's technical notes](https://github.com/andneg7/rivela360-mg4/blob/main/TECHNICAL-NOTES.en.md). It is not a claim that every SAIC firmware supports replacing its persistent OEM package with an ordinary APK update.

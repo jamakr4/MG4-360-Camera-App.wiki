@@ -1,6 +1,6 @@
 # Emulator and debug fixtures
 
-An emulator is useful for UI, native/GLES math and lifecycle tests. It does not emulate MG4 V4L2 hardware, OEM ownership, ECU behavior or vehicle safety. [Critical report](Critical-bugs) · [Validation limits](Diagnostics-and-validation)
+An emulator is useful for UI, native/GLES math and lifecycle tests. It does not emulate MG4 V4L2 hardware, OEM ownership, ECU behavior or vehicle safety. [Issue and report history](Critical-bugs) · [Validation limits](Diagnostics-and-validation)
 
 ## Display assumptions
 
@@ -74,4 +74,4 @@ For host-only experiments, `tools/birdseye/BirdseyePreview.java` and `CurbsidePr
 
 Run synthetic UI/GLES/native tests without opening actual vehicle nodes. Missing-device errors on an emulator do not prove OEM contention. A model-load failure may instead mean the local binary is missing or mismatched; inspect its metadata and startup-protection state.
 
-An emulator cannot test motion-triggered OEM launch behavior, physical camera positions, all firmware signatures/permissions or actual engaged gear. The reported gear-selection issue must not be deliberately reproduced by moving a vehicle. Use [Diagnostics and validation](Diagnostics-and-validation) for interpreting tests and preparing reviewed evidence.
+An emulator cannot test motion-triggered OEM launch behavior, physical camera positions, all firmware signatures/permissions or actual engaged gear. The earlier gear-selection report was closed after the owner clarified incline-related rolling involving Auto Hold/Hill Hold; emulator results were not the basis for that resolution. Use [Diagnostics and validation](Diagnostics-and-validation) for interpreting tests and preparing reviewed evidence.

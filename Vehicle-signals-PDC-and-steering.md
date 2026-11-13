@@ -1,6 +1,6 @@
 # Vehicle signals, rear PDC and model steering
 
-> ⚠️ Read the [unresolved gear-selection report](Critical-bugs#reported-gear-selectiondirection-mismatch). The added readers use getters/subscriptions, but that is not proof that vendor-service or firmware side effects are impossible.
+> **Report update:** the earlier gear-selection concern is [closed following the owner's clarification](Critical-bugs#reported-gear-selectiondirection-mismatch): the observed movement was incline-related rolling involving Auto Hold/Hill Hold, not an app gear-selection defect.
 
 This page describes the current standalone app's data-access paths. Rivela supplies geometry/projection; the app supplies the Car API adapters and lifecycle. There is no guessed PDC distance table hidden in the renderer.
 

@@ -15,7 +15,7 @@
 
 ---
 
-⚠️ [Critical bugs and unresolved safety reports](Critical-bugs) · [Diagnostics and validation](Diagnostics-and-validation) · [Home](Home)
+[Critical bugs and report history](Critical-bugs) · [Diagnostics and validation](Diagnostics-and-validation) · [Home](Home)
 
 [Code and artwork credits / licenses](Home#credits-and-licenses). Keep private vehicle captures, calibration, OEM files and unreviewed logs out of public wiki content.
 

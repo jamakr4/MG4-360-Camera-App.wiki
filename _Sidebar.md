@@ -3,7 +3,7 @@
 **Overview & critical issues**
 
 - [Home / architecture overview](Home)
-- [⚠️ Critical bugs and safety reports](Critical-bugs)
+- [Critical bugs and report history](Critical-bugs)
 
 **App architecture & subsystems**
 

@@ -98,4 +98,4 @@ After boot, `BootReceiver` calls `RecordingService.startIfDashcamEnabled` and se
 
 ## Validation boundaries
 
-Host/JVM tests check state/storage/event policies; native tests check packed/preview/field behavior; emulator tests cover UI and lifecycle with fixtures. USB mount behavior, actual throughput, driver field order, OEM exclusivity and power-loss durability need device evidence. None resolves the [reported gear-selection fault](Critical-bugs). Do not run suspended driving checklists to investigate the recorder.
+Host/JVM tests check state/storage/event policies; native tests check packed/preview/field behavior; emulator tests cover UI and lifecycle with fixtures. USB mount behavior, actual throughput, driver field order, OEM exclusivity and power-loss durability need device evidence. The [earlier gear-selection concern](Critical-bugs#reported-gear-selectiondirection-mismatch) was closed following the owner's incline-rolling clarification; it is not an established recorder fault.

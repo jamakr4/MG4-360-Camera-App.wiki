@@ -76,4 +76,4 @@ goto :goto_0
 
 A receiver can request an OEM Activity before native camera initialization proves that devices are available. The current controller disables the exact launch receiver with a recovery journal, keeps the OEM data service alive and coordinates shared native owners. The previous reactive hard-key close/reopen loop is described separately on [OEM coexistence](OEM-coexistence-and-recovery#why-holding-cameras-alone-was-insufficient).
 
-The inspected `getReverseStatus()` value is an infotainment/vendor observation; it is not independent confirmation of the drivetrain's engaged direction. [Critical report](Critical-bugs)
+The inspected `getReverseStatus()` value is an infotainment/vendor observation; it is not independent confirmation of the drivetrain's engaged direction. [Report history and owner clarification](Critical-bugs#reported-gear-selectiondirection-mismatch)
