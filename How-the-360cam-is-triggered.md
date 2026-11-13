@@ -1,12 +1,16 @@
-# How It Works
+# OEM launch flow and historical launcher patch
+
+**Scope: inspected SAIC launcher / OEM behavior.** The smali example is retained as an earlier experiment, not a patch needed by the standalone `com.drivehub.kamera` app. The current app routes its own camera UI and coordinates the OEM receiver/data service separately. [Current OEM controller](OEM-coexistence-and-recovery)
+
+## Inspected launcher behavior
 
 ## Launcher (`com.saicmotor.launcher`)
 
-The MG4 runs a customized SAIC launcher (`A9_Launcher_V1.0.2.20`) on top of Android Automotive OS 9. When the 360° camera is triggered — whether by turn signal or reverse gear — the launcher completely hides its overlay, giving the camera full-screen.
+The investigated MG4 head unit ran the customized SAIC launcher `A9_Launcher_V1.0.2.20` on top of Android Automotive OS 9. In that inspected configuration, a 360° camera trigger — whether by turn signal or reverse gear — made the launcher completely hide its overlay, giving the camera full-screen.
 
 ### Broadcast flow
 
-Both blinker and reverse gear go through the exact same broadcast and code path:
+In the inspected launcher, blinker and reverse launches used the same broadcast and code path:
 
 ```
 com.saicmotor.360camera.show (bare intent, no extras)
@@ -24,9 +28,9 @@ onScreenLockState(false) → launcher overlay hides completely
 
 There is no separate `com.saicmotor.rvc.show` broadcast. The `REVERSE_TYPE_RVC/360` constants in `ModeConstants.smali` describe hardware configuration only — they are never consulted by `ReverseBroadcast`.
 
-### The patch
+### Historical patch example
 
-Since the broadcast carries no extras indicating the trigger source, we query the gear position directly at intercept time using `mCarGeneralClient.getReverseStatus()`, which is already accessible from `ReverseBroadcast` via the outer `ModeManager` instance and its existing `access$000` accessor.
+Since the broadcast carries no extras indicating the trigger source, we query the vendor-reported reverse status at intercept time using `mCarGeneralClient.getReverseStatus()`, which is already accessible from `ReverseBroadcast` via the outer `ModeManager` instance and its existing `access$000` accessor.
 
 **File:** `smali/com/saicmotor/launcher/model/ModeManager$ReverseBroadcast.smali` (~line 76)
 
@@ -42,7 +46,7 @@ move-result-object v3
 # Null-guard: if client unavailable, fall through to full-screen path
 if-eqz v3, :send_full_screen
 
-# Query actual gear position
+# Query the vendor-reported reverse status
 invoke-virtual {v3}, Lcom/saicmotor/carapi/client/CarGeneralClient;->getReverseStatus()Z
 move-result v3
 
@@ -66,4 +70,10 @@ goto :goto_0
 | Reverse gear | `true` | → `send_full_screen` → `lockScreen(false)` → **full-screen** (unchanged) |
 | Blinker | `false` | → `goto_0` → `sendScreenEvent` skipped → **launcher bar stays visible** |
 
-> **Note:** The camera window size and style for the blinker case are controlled by `com.saicmotor.360camera` — see [360camera Patch](360camera-Patch) for the floating/tile window changes. (Coming soon)
+> The corresponding OEM camera-side window/threshold research is retained at [OEM patch points](what-to-adjust-in-the-360camapk). The earlier unfinished “360camera Patch” link is replaced by that maintained reference.
+
+## Why this is not the current suppressor
+
+A receiver can request an OEM Activity before native camera initialization proves that devices are available. The current controller disables the exact launch receiver with a recovery journal, keeps the OEM data service alive and coordinates shared native owners. The previous reactive hard-key close/reopen loop is described separately on [OEM coexistence](OEM-coexistence-and-recovery#why-holding-cameras-alone-was-insufficient).
+
+The inspected `getReverseStatus()` value is an infotainment/vendor observation; it is not independent confirmation of the drivetrain's engaged direction. [Critical report](Critical-bugs)

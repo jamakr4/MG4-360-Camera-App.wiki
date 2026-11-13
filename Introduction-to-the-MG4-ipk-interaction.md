@@ -1,3 +1,9 @@
+# IPK and steering-wheel protocol research
+
+**Scope: inspected OEM/SystemUI code and earlier research.** Raw/logical IDs below describe those observations; stability across other firmware has not been established. This page does not prescribe injecting hard-key or vehicle-control broadcasts. The current rear-camera IPK renderer reads the selected page and attaches an independent output; see [Digital Rearview and IPK](Digital-Rearview-and-IPK).
+
+The reported R/motion discrepancy cannot be resolved from a cluster-page or hard-key observation. See [Critical bugs](Critical-bugs).
+
 ![mg4_hardkey_and_ipk_display_v3](https://github.com/user-attachments/assets/9e91c1b9-0c35-4131-b9e6-5bf3c4d2565b)
 
 > Diagram is AI generated
@@ -16,7 +22,7 @@ Extras:
   android.intent.extra.hardkey.longpress
 ```
 
-This is the most important logger candidate for the app because the raw IDs stay stable regardless of the current MG state.
+In the inspected translation path, the raw IDs remain the same while their logical meaning changes with MG state. That makes them useful research evidence, not a guarantee that another firmware uses the same values. The current app does not need a new raw-stick suppressor to render the IPK mirror.
 
 OEM locations found:
 
@@ -121,7 +127,7 @@ SystemUI also knows `mSwcFunChgSwa == 2`. In that state the stick is mapped to c
 
 | Button / function | Raw ID | Hex | Comment |
 | --- | ---: | ---: | --- |
-| left `*` button | 17 | 0x11 | Very good candidate for Maneuver toggle |
+| left `*` button | 17 | 0x11 | Historical toggle candidate; not a verified current binding |
 | right `*` / SRC-like button | 286 | 0x11e | Interesting, but the code naming is ambiguous |
 | Voice | 287 | 0x11f | Possible, but has voice-assistant side effects |
 | Phone / Social Contact | 291 | 0x123 | Activates / controls IPK context, phone / cluster side effects |
@@ -139,3 +145,7 @@ STEER_WHEEL_ENERGY_RECOVER = 2
 STEER_WHEEL_DRIVE_MODE     = 3
 STEER_WHEEL_360_IMAGE      = 4
 ```
+
+## Relationship to the current app
+
+The mirror uses `0x21407b18` to observe the selected Navigation/Media page through vendor/property getters; it does not send these D-pad events to force a page. MG4Control discovery/external actions are documented in [UI and integrations](Additional-features#external-receivers-and-mg4control). Keep observed OEM constants, current app execution interfaces and possible future experiments separate.

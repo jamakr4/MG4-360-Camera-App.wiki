@@ -1,10 +1,16 @@
+# Historical OEM APK rebuild / installation experiments
+
+> ⚠️ **Not the build/install procedure for the standalone camera mod.** The current app does not replace the stock package. OEM persistent-package, signature, permission and firmware rules can reject an update or prevent a simple rollback. An Engineering Mode file manager is not established as a universal cryptographic-signature bypass. Do not apply these historical examples as a current vehicle-recovery procedure.
+
+Use [Building, signing and local assets](Installing-modified-APKs) for our own app. Preserve the original research below as context for inspected builds; its commands are examples, not verified instructions for another firmware. [OEM component recovery](OEM-coexistence-and-recovery) covers the much narrower receiver-state restoration.
+
 ## Overview
 
 ```
 Modify APK → Recompile → Re-sign → Copy to USB → Install on MG4
 ```
 
-Modified system APKs must be re-signed before the MG4 will install them. The original SAIC signing key is not available, so we use the public AOSP test keys — these work because the MG4's Engineering Mode file manager bypasses the system signature check.
+The earlier experiments rebuilt and signed modified APKs using public AOSP test keys. Installation acceptance depends on platform signature/shared-UID policy and package update restrictions. The earlier assertion that a file manager universally bypasses signature checks was not established and must not be relied upon.
 
 ---
 
@@ -48,9 +54,9 @@ curl -o platform.pk8 https://raw.githubusercontent.com/aosp-mirror/platform_buil
   ~/Downloads/360Camera_mod.apk
 ```
 
-You may see Java warnings about native access — these are harmless, as long as there is no `error:` in the output.
+Some local Java versions emitted native-access warnings. Check the tool exit status and explicit APK signature verification; the absence of a literal `error:` string is not sufficient verification.
 
-> **Note:** If you get `java.lang.IllegalArgumentException` with a Java version number, your system JDK is too new for the signing tool. Switch to JDK 17:
+> Historical workaround for one tool/JDK combination: a compatible installed JDK was selected as below. That exception alone does not prove a universal “JDK too new” diagnosis; confirm the actual tool/JDK versions first:
 > ```bash
 > export JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-17.jdk/Contents/Home
 > ```
@@ -60,7 +66,7 @@ You may see Java warnings about native access — these are harmless, as long as
 
 ## Step 4 — Copy to USB stick
 
-The USB stick must be formatted as **FAT32**.
+FAT32 was used in the recorded USB workflow. Other filesystem/mount support is firmware-dependent, so this is not a universal format requirement.
 
 ```
 USB stick/
@@ -79,12 +85,12 @@ Eject the stick from your Mac before removing it.
 4. Tap `360Camera_signed.apk`
 5. Confirm installation
 
-The MG4 will install the APK and replace the existing version. A restart of the infotainment system may be required for changes to take effect.
+This was the attempted installation flow. It does not establish that a given OEM persistent/system package can be replaced by an ordinary update on current firmware, or that rebooting repairs a rejected/incompatible package.
 
-> ⚠️ If installation fails with a signature error, the Engineering Mode file manager is required. Access it via the Engineering Mode keyboard shortcut for your trim level (see [XDA thread](https://xdaforums.com/t/mg4-electric-aaos-9-playing-and-possibly-other-mg-models.4697712/) for the exact sequence).
+> A signature error requires identifying the actual signing/shared-UID/package policy. Trying a different file manager is not a verified general solution. The [XDA research thread](https://xdaforums.com/t/mg4-electric-aaos-9-playing-and-possibly-other-mg-models.4697712/) records community context, not a guarantee for another firmware.
 
 ---
 
 ## Reverting
 
-Keep a copy of the original APK (extracted via APK Extractor before any modifications) so you can reinstall it the same way if needed.
+Keep the original APK and provenance for research, but do not assume that reinstalling it restores a persistent/system package or other changed component state. A tested, firmware-specific recovery path is a separate requirement. This is distinct from our app's documented OEM receiver enablement command.

@@ -1,20 +1,24 @@
+# Early UI prototype — historical record
+
+This page records the first OEM-resource/layout prototype. Its file-copy tables and placeholder views are history, not the current standalone app's implementation. Current synthetic native/GLES fixtures can render 2D/3D cameras, PDC and steering without real vehicle inputs; see [Emulator and debug fixtures](Emulating-for-development). The current 3D model is separately licensed artwork rather than the OEM vehicle image.
+
 # Emulator & Prototype App
 
-Direct emulation of the original `com.saicmotor.hmi.aroundview` APK is not possible. Instead we extracted the UI resources and rebuilt the app as a standalone prototype for layout development.
+Direct operation of the inspected OEM APK was not achieved in the original emulator setup. The early work therefore rebuilt a resource/layout prototype for UI development. This is an observation about that setup, not a universal claim that no OEM code can ever load in a compatible virtual environment.
 
 ## Why you can't just run the original APK of the 360 cam
 
 Two hard blockers prevent direct emulation:
 
 **1. System signature (`sharedUserId="android.uid.system"`)**  
-The APK declares itself as a system app. Android rejects installation unless the APK is signed with the exact platform key of the running system image. The AOSP test keys (`platform.x509.pem`) only work if the emulator image was built with those same keys — which Google's pre-built automotive images are not.
+The inspected APK requested the system shared UID. Acceptance depends on the running image's signing/shared-UID policy; public AOSP test keys are not universally accepted. Do not infer vehicle compatibility from a separately signed emulator fixture.
 
 **2. Native ARM library (`libavmJni.so`)**  
-The actual camera rendering is done by a native `.so` compiled for the MT2712 ARM SoC in the MG4. The AAOS emulator runs under QEMU — an x86/arm64 virtual machine on your Mac. The ARM binary will either segfault immediately or produce no output. There is no camera feed to show regardless.
+The inspected native renderer depends on its ABI, linked vendor environment and camera devices. A matching ARM64 emulator removes an ISA mismatch but does not create MG4 V4L2 hardware or the OEM service/driver contracts. Native load, UI drawing and obtaining actual camera images are separate questions.
 
-Even with both of those solved, the `CarSensorManager`, `CarLampManager`, and `CarGeneralClient` APIs that drive gear/blinker/speed data don't exist in the generic AAOS emulator image.
+The SAIC-specific manager shapes used for gear/lamp/general data are also not guaranteed in a generic AAOS image. Current tests use explicit synthetic sources and service fixtures rather than assuming those vendor APIs exist.
 
-## The prototype approach
+## The original prototype approach
 
 I extracted all the UI resources from the decompiled APK and rebuilt the activity in a normal (non-system) Android app. The camera area is replaced with colored placeholder views.
 
@@ -68,3 +72,7 @@ The original smali bytecode was rewritten in Kotlin. Key changes:
 <img width="1123" height="530" alt="Screenshot 2026-05-07 at 15 55 38" src="https://github.com/user-attachments/assets/4a9e26f0-86e7-4cc3-8877-ea026ac6a6a8" />
 
 > First Prototype
+
+## Current replacement for this workflow
+
+Use the app's Java/C++ source, debug-only synthetic inputs and the existing `tools/start_debug.sh` entry points. A model-dependent 3D test still requires the locally prepared licensed binary. Historical copied-resource notes do not grant redistribution rights to OEM assets; no OEM APK, resource archive or private vehicle image is added by this wiki update. [Build/assets](Installing-modified-APKs) · [Validation limits](Diagnostics-and-validation)

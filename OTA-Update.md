@@ -1,6 +1,6 @@
-# OTA Updates
+# OTA release, download and verification pipeline
  
-The app includes a built-in over-the-air update system that checks both GitHub and the GitLab mirror for new releases, downloads the signed APK, verifies its integrity, and hands off installation to the Android package installer.
+The app checks GitHub and the configured GitLab mirror, selects release metadata, downloads an APK, compares its bytes with the expected SHA-256 and hands off installation to Android. Source: `ota/OtaReleaseFetcher`, `OtaReleaseAssets`, `OtaUpdateManager`, `OtaApkVerifier` and `OtaController`.
  
 > **Installation is always user-confirmed.** The app never performs a silent install.
  
@@ -40,9 +40,11 @@ The app queries **both** GitHub and the GitLab mirror on every check so it can s
 2. GitLab   (fallback)
 ```
  
-- GitHub is preferred when it returns a usable release.
-- GitLab is used transparently as a fallback if GitHub is unavailable or returns an error.
+- GitHub is preferred when it returns successful release metadata with an APK download URL. This is not a rule that the numerically newest release from either host always wins.
+- GitLab is the fallback when GitHub has no usable release result; each source still reports its own status.
 - If both fail, the badge falls back to `Tap to retry update check`.
+Release selection excludes drafts and respects the saved **Allow beta updates** setting; prerelease/version parsing uses the source-specific metadata. A local experimental build is not automatically an uploaded OTA release.
+
 The source status rows in the Update section show:
 - ✅ green checkmark — source available
 - ❌ red cross — source unavailable
@@ -96,7 +98,7 @@ Output files are written to:
 app/build/outputs/apk/release/
 ```
  
-Upload **both** files as GitHub release assets. The GitLab mirror pipeline copies all release assets from GitHub automatically — no manual GitLab step is required.
+Publishing requires both the signed APK and matching checksum. The configured app-repository workflow is intended to copy release assets to GitLab; that depends on the workflow and external credentials succeeding. Running the build helper only prepares local files, and does not upload or publish anything.
  
 ---
  
@@ -109,7 +111,7 @@ The mirror workflow (`.github/workflows/mirror-to-gitlab.yml`) runs two jobs:
 | `mirror` | Mirrors branches and tags to GitLab |
 | `mirror-release` | Recreates the GitHub release on GitLab and uploads all release assets |
  
-This means publishing a release on GitHub is sufficient — commits, tags, the APK, and the `.sha256` sidecar are all mirrored automatically.
+With correctly configured credentials and successful jobs, app repository branches/tags and published release assets are mirrored by those jobs. This is not proof of a successful mirror run. The separate GitHub **wiki Git repository** is not included merely because the app repository is mirrored.
  
 ---
  
@@ -117,7 +119,7 @@ This means publishing a release on GitHub is sufficient — commits, tags, the A
  
 OTA APKs are staged in the app's own external storage directory (`ota_updates/`), **not** in the public Downloads folder. This means:
  
-- Users cannot accidentally install an unverified APK from public storage.
+- The updater does not stage its normal downloads directly in public Downloads; that location choice alone is not an authenticity guarantee.
 - The app cleans up old staged files before starting a new download.
 - Public files outside the staging directory are never touched by OTA cleanup.
 ---
@@ -159,3 +161,9 @@ This protects the limited data plan included with the MG4 SIM.
 | Update shown but download never starts | Missing or invalid `.sha256` asset |
 | Download finishes but **Install update** never appears | SHA-256 mismatch — hash may have been generated before signing |
 | Installer does not open | Head unit package installer restriction, invalid FileProvider URI, or staged APK no longer exists |
+
+## Integrity is not independent publisher authentication
+
+A SHA-256 comparison establishes that the downloaded bytes match the expected metadata; it does not independently authenticate a compromised release source. Android's installer applies its own package/signature/shared-UID rules. The project's public platform test keys are not secret publisher credentials or a universal firmware-access guarantee. [Build/signing boundary](Installing-modified-APKs)
+
+OTA UI, storage and hash tests cannot establish that an experimental vehicle build is safe. Keep the [critical gear-selection report](Critical-bugs) and the actual uploaded release state separate from a successful local build.

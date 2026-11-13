@@ -1,8 +1,12 @@
+# OEM camera patch points — historical research
+
+These notes describe patch locations in one inspected OEM build. They are retained for research and existing links, **not as changes required by the standalone app**. Line numbers, package details and speed gates are not stable interfaces across firmware. Current camera/ownership logic is in our own source; see [Native pipeline](How-to-get-access-to-the-camera-feed) and [OEM coordination](OEM-coexistence-and-recovery).
+
 # 360° Camera APK — Structure
 
 **Package:** `com.saicmotor.hmi.aroundview`  
 **File:** `360Camera_eh32_360camera_eh32_eu_P.apk`  
-**Privilege:** `sharedUserId="android.uid.system"` — runs as system, required for CAN bus access
+**Privilege:** `sharedUserId="android.uid.system"` — shared privileged context; vendor/device access depends on platform policy
 
 ---
 
@@ -11,13 +15,13 @@
 This layer runs permanently in the background, monitors vehicle signals, and decides when to launch the camera UI.
 
 **`CarBroadcastReceiver`**  
-Entry point. Receives `com.saicmotor.hmi.aroundview.startAVMActivity` from the launcher. Checks whether `LowSpeedTurnAutoStartAVM` is enabled before forwarding to the activity.
+Observed launch entry point for `com.saicmotor.hmi.aroundview.startAVMActivity` and other registered events. Its launch/setting checks are APK-specific. A camera availability check is not a reliable prerequisite for the receiver requesting an Activity; holding our camera descriptors alone did not prevent OEM task transitions.
 
 **`CarManager`**  
 Polls `CarSensorManager` (speed, gear) and `CarLampManager` (turn signal). Determines which camera to show: rear (msg=1), left (msg=2), right (msg=3). Contains the primary speed gate (`0xf` = 15 km/h).
 
 **`CarManagerServicePart`**  
-Parallel code path to `CarManager`. Contains `BroadcastStartActivity()` and two additional copies of the 15 km/h speed threshold. Both files need to be patched.
+Parallel code path to `CarManager`. Contains `BroadcastStartActivity()` and additional copies of the observed 15 km/h speed threshold. The earlier OEM-patching experiment therefore considered multiple sites; our current app does not require patching these files.
 
 ---
 
@@ -66,3 +70,9 @@ Note: the speed threshold is **not** in SharedPreferences — it is hardcoded at
 | Tile / window size | `res/values/dimens.xml` | `avm_surfaceview_width` |
 | Tile / layout | `res/layout/activity_avm.xml` | `GLSurfaceView` height + alignment |
 | Blinker toggle (runtime) | SharedPreferences | `LowSpeedTurnAutoStartAVM` |
+
+## Current receiver/data-service distinction
+
+`CarBroadcastReceiver` also participates in boot/launch behavior. Current exclusive mode disables only that receiver and explicitly starts/verifies `.car.CarManagerServer`, rather than stopping the OEM package or treating all camera classes as one process-lifecycle contract. Its enabled state survives uninstalling our app. [Recovery and limitation](OEM-coexistence-and-recovery#restoration-and-uninstall-limitation)
+
+A shared system UID or an observed getter is not proof that all indirect vehicle effects are impossible. The [reported gear-selection fault](Critical-bugs) remains unresolved.

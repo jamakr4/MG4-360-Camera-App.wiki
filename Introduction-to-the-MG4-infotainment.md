@@ -1,27 +1,50 @@
-# Introduction — How the infotainment system works
+# Infotainment platform and OEM research context
 
-The MG4 EV (pre-2026 facelift) runs a fully custom infotainment stack built on top of Android Automotive OS 9. Understanding this layered architecture is key to knowing where and how mods need to be applied.
+This is platform research for the pre-2026 MG4 stack, not a statement that every trim, region or R-version exposes identical services. The reported critical configuration is **2023 MG4 Luxury, SWI68, R67**. [Critical bugs](Critical-bugs)
 
-## The layers
+## Layers and package boundaries
 
-### Android Automotive OS 9 (base)
-The foundation is AAOS 9 (API 28) running on a MediaTek MT2712 SoC. It provides the core Android framework and — crucially — the car-specific APIs: `CarSensorManager` (speed, gear), `CarLampManager` (turn signals), and `CarGeneralClient`. This is standard AOSP automotive, mostly unmodified.
+| Layer | Research context / current use |
+|---|---|
+| Android base | AAOS / Android 9, API 28 on the investigated head unit, with SAIC vendor additions |
+| Hardware | The investigated FICM platform uses MediaTek MT2712; permissions and drivers are firmware-specific |
+| SAIC launcher / SystemUI | Launcher UI, overlays, hard-key handling and some OEM feature launch paths |
+| Vendor Car framework / services | Vehicle-facing managers, callbacks, property access and service/HAL integration |
+| OEM camera package | `com.saicmotor.hmi.aroundview`: camera Activity/renderer, launch receiver and `CarManagerServer` |
+| Current standalone app | `com.drivehub.kamera`: independent UI, shared native capture, recording and projection, coordinated with OEM components |
 
-### SAIC Launcher (`com.saicmotor.launcher`)
-On top of AAOS sits the custom SAIC launcher (`A9_Launcher_V1.0.2.20`). This is the shell the driver interacts with — the home screen, status bar, and overlay. It acts as the central coordinator: it listens for system events and sends broadcasts to launch individual feature APKs.
+The earlier description “standard AOSP automotive, mostly unmodified” was too broad. Classes such as the inspected lamp/general/cluster managers and their factory signatures are vendor-dependent. A standard AAOS emulator does not necessarily supply these interfaces or this vehicle's native devices.
 
-### System APKs
-Individual features are isolated in separate APKs. The launcher calls them via broadcasts when needed — for example, `com.saicmotor.360camera.show` triggers the camera app. This means each feature can be updated or modified independently. Known APKs include:
+## Reported Asian-market 12.3-inch configuration
 
-- `com.saicmotor.hmi.aroundview` — 360° camera & turn signal view (this mod's target)
-- Climate control
-- Media / audio
-- Navigation
-- Settings, and more
-<img width="680" height="582" alt="mg4_infotainment_architecture" src="https://github.com/user-attachments/assets/7d00959c-9316-444c-bd1a-3ce43db63e8e" />
+**Maintainer-reported configuration, not technically characterized:** an Asian-market MG4 configuration uses a different **12.3-inch infotainment display**. The report does not establish its exact market, model year or hardware/software revision.
 
-> Image is AI generated
+| Item | Evidence / status |
+|---|---|
+| Display diagonal | 12.3 inches, reported by the maintainer |
+| Resolution, aspect ratio and pixel density | Unknown; do not reuse the research head unit's 1920 × 720 fixture as a specification |
+| Software stack | Unknown, including OS/version, launcher/SystemUI and vendor Car services |
+| Hardware and camera interfaces | Not established for this configuration |
+| App compatibility | Unverified; neither support nor incompatibility has been demonstrated |
 
-## Why this matters for modding
+The AAOS 9 / API 28, MediaTek, package/component, signing, camera-node and IPK findings elsewhere in this wiki describe the investigated platform. A larger display alone does not show that this other configuration shares those interfaces or differs only in layout. Keep its unknowns separate from the documented research configuration until matching evidence is available.
 
-Because behavior is split across multiple APKs, a mod often needs to touch more than one component. For example, changing the camera from full-screen to a tile view requires changes in **both** the launcher (overlay behavior) and the camera APK (window size and speed threshold). See [How the 360cam is triggered](How-the-360cam-is-triggered) for the detailed breakdown.
+## Launcher and OEM components
+
+The earlier launcher inspection used `A9_Launcher_V1.0.2.20`. It showed a fullscreen/overlay response to the stock 360-camera trigger. Those findings explain the historical launcher patch, not a requirement to modify the launcher for this app. [Observed trigger flow](How-the-360cam-is-triggered)
+
+System features are split across packages, but that does not make them independently replaceable in all firmware. System signing/shared UID, protected components, native dependencies and persistent-package behavior matter. Replacing a stock APK with a differently signed ordinary update is not a general recovery method. [Historical OEM install notes](Installing-modified-APKs-(USB))
+
+Current exclusive operation changes only the exact OEM launch receiver's enabled state with `DONT_KILL_APP`; it starts/verifies the data-service endpoint and coordinates native camera owners. It neither renames itself to the OEM package nor replaces the OEM renderer. [OEM coexistence and recovery](OEM-coexistence-and-recovery)
+
+## Signals are not independent drivetrain confirmation
+
+Camera-stack gear properties, the selected camera, PDC beeps and a selector LED are observations from different parts of the system. They do not by themselves establish the transmission's actual direction. A software-layer diagram is not a physical wiring diagram or proof that the infotainment cannot affect another subsystem indirectly.
+
+The direct setters absent from the reviewed app code do not rule out vendor-service/HAL, shared-UID, driver or load-related interactions. Record unknowns rather than declaring a vehicle-motion issue impossible. [Vehicle data paths](Vehicle-signals-PDC-and-steering) · [Investigation evidence](Diagnostics-and-validation)
+
+## Historical illustration
+
+<img width="680" height="582" alt="Historical conceptual infotainment architecture illustration" src="https://github.com/user-attachments/assets/7d00959c-9316-444c-bd1a-3ce43db63e8e" />
+
+The retained image is **AI-generated** and conceptual. It is not verified vehicle wiring or a reference for ECU safety analysis. The current software data/ownership flow is described on [Home](Home#architecture-at-a-glance) and the [native pipeline page](How-to-get-access-to-the-camera-feed).
