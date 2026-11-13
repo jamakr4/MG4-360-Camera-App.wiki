@@ -84,11 +84,3 @@ initial visualScale = 516.95 / 35 = 14.77
 The default factor is a **provisional visual mapping**, not a measured steering ratio. Dev scale and invert controls are retained; invalid/stale input returns the model wheels towards neutral through the pose logic. Both front wheel assemblies rotate about exported visual pivots; this is not measured kingpin geometry or a verified Ackermann model, and it sends no steering command.
 
 The debug activity can switch between a manual angle slider and the live reader. Synthetic UI rendering is not validation of a vehicle sensor, its direction or its physical steering ratio.
-
-## Investigation boundaries
-
-The owner requested a temporary PDC/steering suspension in 0.8.22, an original PDC rollback in 0.8.23 and restoration of the later asynchronous PDC reader in 0.8.24. These are investigation history, not proof of cause or a declared fix. [Critical report and observations](Critical-bugs)
-
-Read-only inspection of locally supplied OEM framework code suggested that its parking-assistance wrapper invokes the underlying property getter twice per successful logical call. Both manager names resolved to the same property service in those supplied classes. This has not been measured against the exact running vehicle library. It describes possible service/HAL calls, **not a measured number of CAN frames** or evidence that PDC caused the reported motion.
-
-No direct vehicle-property write was found in the reviewed readers. Vendor framework/HAL behavior, shared-system-UID effects and runtime interactions remain outside what that source audit proves. Use [diagnostics and evidence limits](Diagnostics-and-validation) when reporting results.
