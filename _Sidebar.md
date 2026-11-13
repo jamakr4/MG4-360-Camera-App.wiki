@@ -31,6 +31,5 @@
 - [OEM launch flow & historical launcher patch](How-the-360cam-is-triggered)
 - [OEM patch points](what-to-adjust-in-the-360camapk)
 - [Historical OEM APK installation](Installing-modified-APKs-(USB))
-- [Early UI prototype](My-approach-for-prototyping-the-new-UI)
 
 [Repository](https://github.com/jamakr4/MG4-360-Camera-App) · [Project board](https://github.com/users/jamakr4/projects/4)
