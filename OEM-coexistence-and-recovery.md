@@ -1,3 +1,7 @@
+# Fast RVC
+
+During infotainment startup or wake-up, the factory Fast RVC can display the reversing camera before Android and MG4-360 Camera App are ready. It operates independently of the OEM Android camera app, so disabling Allow OEM 360° camera app **does not** disable Fast RVC. There is no verified, universal waiting time in seconds. To use our camera view instead, wait until the boot animation has finished, the launcher responds normally, and MG4-360 Camera App can display a live camera image before selecting reverse. The screen lighting up or showing the MG logo alone does not mean that Android is ready.
+
 # OEM coexistence, exclusive ownership and recovery
 
 The standalone package remains `com.drivehub.kamera`. The stock package remains `com.saicmotor.hmi.aroundview`. We do not replace the OEM APK/package or patch native fast RVC. Firmware-specific behavior still requires independent validation.
